@@ -48,16 +48,24 @@ jobs:
       - name: Generate Release Keystore and Build Signed AAB Bundle & APK
         run: |
           cd android
-          keytool -genkeypair -v \
-            -storetype PKCS12 \
+          if [ ! -f "upload-keystore.p12" ]; then
+            keytool -genkeypair -v \
+              -storetype PKCS12 \
+              -keystore upload-keystore.p12 \
+              -alias goalmate \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass goalmate123 \
+              -keypass goalmate123 \
+              -dname "CN=GoalMate, OU=Mobile, O=GoalMate, L=Seoul, S=Seoul, C=KR"
+          fi
+          keytool -export -rfc \
             -keystore upload-keystore.p12 \
             -alias goalmate \
-            -keyalg RSA \
-            -keysize 2048 \
-            -validity 10000 \
-            -storepass goalmate123 \
-            -keypass goalmate123 \
-            -dname "CN=GoalMate, OU=Mobile, O=GoalMate, L=Seoul, S=Seoul, C=KR"
+            -file $GITHUB_WORKSPACE/GoalMate_upload_certificate.pem \
+            -storepass goalmate123
+          cp upload-keystore.p12 $GITHUB_WORKSPACE/GoalMate-upload-keystore.p12
           printf "storeFile=upload-keystore.p12\nstorePassword=goalmate123\nkeyAlias=goalmate\nkeyPassword=goalmate123\n" > keystore.properties
           
           # 1. Build Google Play Store Bundle (.aab)
@@ -75,6 +83,8 @@ jobs:
           path: |
             GoalMate-Android.aab
             GoalMate-Android.apk
+            GoalMate-upload-keystore.p12
+            GoalMate_upload_certificate.pem
           retention-days: 14
 
       - name: Publish Signed AAB and APK to GitHub Releases
@@ -86,8 +96,11 @@ jobs:
             ### 갓생살기(GoalMate) 최신 빌드 배포
             * **구글 플레이스토어 등록용 번들:** `GoalMate-Android.aab` (Google Play Console 심사용 정식 번들)
             * **스마트폰 직접 설치용 APK:** `GoalMate-Android.apk` (정식 서명 완료)
+            * **플레이 콘솔 업로드 키 재설정용 인증서:** `GoalMate_upload_certificate.pem`
           files: |
             GoalMate-Android.aab
             GoalMate-Android.apk
+            GoalMate-upload-keystore.p12
+            GoalMate_upload_certificate.pem
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
