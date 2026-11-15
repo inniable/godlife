@@ -1,7 +1,7 @@
 import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
-  appId: 'com.goalmate.app',
+  appId: 'com.goalmate.kr',
   appName: '갓생살기',
   webDir: 'out',
   server: {
