@@ -2,6 +2,6 @@
 <resources>
     <string name="app_name">갓생살기</string>
     <string name="title_activity_main">갓생살기</string>
-    <string name="package_name">com.goalmate.app</string>
-    <string name="custom_url_scheme">com.goalmate.app</string>
+    <string name="package_name">com.goalmate.kr</string>
+    <string name="custom_url_scheme">com.goalmate.kr</string>
 </resources>
